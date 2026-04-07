@@ -1,65 +1,235 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Search } from "lucide-react";
+import { getArticles } from "@/lib/rss";
 
-export default function Home() {
+const tabs = [
+  "top",
+  "business",
+  "technology",
+  "science",
+  "entertainment",
+  "sports",
+];
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams?: Promise<{
+    category?: string;
+    region?: string;
+  }>;
+}) {
+  const params = await searchParams;
+
+  const activeCategory = params?.category || "top";
+  const activeRegion = params?.region || "india";
+
+  const articles = await getArticles(
+    activeCategory,
+    activeRegion
+  );
+
+  const hero = articles[0];
+  const topStories = articles.slice(1, 4);
+  const newestStories = articles.slice(4, 8);
+  const trendingStories = articles.slice(8, 12);
+  const latestStories = articles.slice(12, 18);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="min-h-screen bg-zinc-100 text-zinc-950">
+      {/* Navbar */}
+      <header className="sticky top-0 z-50 border-b border-zinc-200 bg-black text-white">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between px-10 py-5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight">
+              NewsOrbit
+            </h1>
+          </div>
+
+          {/* India / World toggle */}
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/?region=india&category=${activeCategory}`}
+              className={`rounded-full px-4 py-2 text-sm ${
+                activeRegion === "india"
+                  ? "bg-white text-black"
+                  : "text-zinc-400"
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              India
+            </Link>
+
+            <Link
+              href={`/?region=world&category=${activeCategory}`}
+              className={`rounded-full px-4 py-2 text-sm ${
+                activeRegion === "world"
+                  ? "bg-white text-black"
+                  : "text-zinc-400"
+              }`}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              World
+            </Link>
+
+            <button className="rounded-full p-2 hover:bg-white/10">
+              <Search size={20} />
+            </button>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </header>
+
+      {/* Tabs */}
+      <section className="border-b border-zinc-200 bg-white">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap gap-3 px-10 py-6">
+          {tabs.map((tab) => (
+            <Link
+              key={tab}
+              href={`/?region=${activeRegion}&category=${tab}`}
+              className={`rounded-lg px-4 py-2 text-sm capitalize ${
+                activeCategory === tab
+                  ? "bg-black text-white"
+                  : "text-zinc-600 hover:text-black"
+              }`}
+            >
+              {tab}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1600px] px-10 py-10">
+        {/* HERO SECTION */}
+        <div className="grid gap-10 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <img
+              src={hero?.image}
+              alt={hero?.title}
+              className="mb-6 h-[520px] w-full object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+            <p className="mb-3 text-sm text-zinc-500">
+              {hero?.publishedAt || "Apr 07, 2026 • 17:52"} • 5 min read
+            </p>
+
+            <h2 className="mb-5 text-6xl font-light leading-tight">
+              {hero?.title}
+            </h2>
+
+            <p className="text-lg leading-8 text-zinc-600">
+              {hero?.description}
+            </p>
+          </div>
+
+          {/* SIDE STORIES */}
+          <div className="space-y-10">
+            {topStories.map((story, index) => (
+              <div
+                key={index}
+                className="border-b border-zinc-300 pb-8"
+              >
+                <img
+                  src={story.image}
+                  alt={story.title}
+                  className="mb-4 h-56 w-full object-cover"
+                />
+
+                <h3 className="mb-3 text-3xl font-light leading-snug">
+                  {story.title}
+                </h3>
+
+                <p className="text-base leading-7 text-zinc-600">
+                  {story.description}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+
+        {/* NEWEST STORIES */}
+        <section className="mt-20">
+          <h2 className="mb-8 text-4xl font-light">
+            Newest Stories
+          </h2>
+
+          <div className="grid gap-8 md:grid-cols-4">
+            {newestStories.map((story, index) => (
+              <div key={index}>
+                <img
+                  src={story.image}
+                  alt={story.title}
+                  className="mb-4 h-56 w-full object-cover"
+                />
+
+                <h3 className="mb-2 text-2xl font-light">
+                  {story.title}
+                </h3>
+
+                <p className="text-zinc-600">
+                  {story.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* TRENDING */}
+        <section className="mt-20">
+          <h2 className="mb-8 text-4xl font-light">
+            Trending News
+          </h2>
+
+          <div className="grid gap-10 md:grid-cols-2">
+            {trendingStories.map((story, index) => (
+              <div key={index}>
+                <img
+                  src={story.image}
+                  alt={story.title}
+                  className="mb-4 h-72 w-full object-cover"
+                />
+
+                <h3 className="mb-3 text-3xl font-light">
+                  {story.title}
+                </h3>
+
+                <p className="text-zinc-600">
+                  {story.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* LATEST WORLD / INDIA */}
+        <section className="mt-20">
+          <h2 className="mb-8 text-4xl font-light">
+            Latest {activeRegion === "india" ? "India" : "World"} News
+          </h2>
+
+          <div className="grid gap-8 md:grid-cols-3">
+            {latestStories.map((story, index) => (
+              <div key={index}>
+                <img
+                  src={story.image}
+                  alt={story.title}
+                  className="mb-4 h-48 w-full object-cover"
+                />
+
+                <h3 className="mb-2 text-2xl font-light">
+                  {story.title}
+                </h3>
+
+                <p className="text-zinc-600">
+                  {story.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* FOOTER */}
+        <footer className="mt-20 border-t border-zinc-300 pt-8 text-sm text-zinc-500">
+          © 2026 VIBE.NEWS — Editorial Headlines
+        </footer>
+      </section>
+    </main>
   );
 }
