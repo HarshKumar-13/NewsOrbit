@@ -227,7 +227,7 @@ export default async function Home({
 
         {/* FOOTER */}
         <footer className="mt-20 border-t border-zinc-300 pt-8 text-sm text-zinc-500">
-          © 2026 VIBE.NEWS — Editorial Headlines
+          © 2026 NEWSORBIT — Editorial Headlines
         </footer>
       </section>
     </main>
